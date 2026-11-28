@@ -25,18 +25,23 @@ jobs:
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
           git clone --depth 1 https://github.com/ace-step/ACE-Step-1.5.git
-          pip install -q torch torchaudio --index-url https://download.pytorch.org/whl/cpu
-          pip install -q -e ./ACE-Step-1.5 || pip install -q -r ACE-Step-1.5/requirements.txt
-          pip install -q "huggingface_hub[cli]"
-          huggingface-cli download ACE-Step/Ace-Step1.5 --local-dir ACE-Step-1.5/checkpoints --exclude "acestep-5Hz-lm-1.7B/*"
-          huggingface-cli download ACE-Step/acestep-5Hz-lm-0.6B --local-dir ACE-Step-1.5/checkpoints/acestep-5Hz-lm-0.6B
-          df -h /
+          curl -LsSf https://astral.sh/uv/install.sh | sh
+          export PATH="$HOME/.local/bin:$PATH"
+          cd ACE-Step-1.5 && uv sync && cd ..
+          ACE-Step-1.5/.venv/bin/pip --version || true
+          uvx --from "huggingface_hub[cli]" huggingface-cli download ACE-Step/Ace-Step1.5 --local-dir ACE-Step-1.5/checkpoints --exclude "acestep-5Hz-lm-1.7B/*"
+          uvx --from "huggingface_hub[cli]" huggingface-cli download ACE-Step/acestep-5Hz-lm-0.6B --local-dir ACE-Step-1.5/checkpoints/acestep-5Hz-lm-0.6B
+          ls ACE-Step-1.5/checkpoints; df -h /
       - name: riserva MusicGen
         run: |
           sudo apt-get install -y -qq ffmpeg || true
           pip install -q transformers scipy || true
       - name: genera
-        run: python musica/gen.py ${{ matrix.nome }} ${{ github.event.inputs.durata }}
+        run: |
+          if [ -x ACE-Step-1.5/.venv/bin/python ]; then
+            ACE-Step-1.5/.venv/bin/python musica/gen.py ${{ matrix.nome }} ${{ github.event.inputs.durata }} --solo-ace || true
+          fi
+          ls uscita/*-ace.wav 2>/dev/null || python musica/gen.py ${{ matrix.nome }} ${{ github.event.inputs.durata }} --solo-musicgen
       - name: converte in mp3
         run: |
           cd uscita; for f in *.wav; do ffmpeg -loglevel error -y -i "$f" -af loudnorm=I=-16:TP=-1.5 -b:a 128k "${f%.wav}.mp3"; done; ls -la

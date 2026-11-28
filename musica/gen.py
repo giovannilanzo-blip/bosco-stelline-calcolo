@@ -51,13 +51,16 @@ def musicgen():
     wf.write(os.path.join(out, nome + "-musicgen.wav"), m.config.audio_encoder.sampling_rate, a[0, 0].numpy())
     return "MusicGen small (CC-BY-NC 4.0)"
 
-try:
-    esito["modello"] = ace()
-except Exception:
-    traceback.print_exc(); esito["errore_ace"] = traceback.format_exc()[-1500:]
+modo = sys.argv[3] if len(sys.argv) > 3 else ""
+if modo != "--solo-musicgen":
+    try:
+        esito["modello"] = ace()
+    except Exception:
+        traceback.print_exc(); esito["errore_ace"] = traceback.format_exc()[-2500:]
+if modo != "--solo-ace" and "modello" not in esito:
     try:
         esito["modello"] = musicgen()
     except Exception:
         traceback.print_exc(); esito["errore_musicgen"] = traceback.format_exc()[-1500:]
-json.dump(esito, open(os.path.join(out, nome + "-esito.json"), "w"), indent=1)
+json.dump(esito, open(os.path.join(out, nome + "-esito" + modo.replace("--", "-") + ".json"), "w"), indent=1)
 print(json.dumps(esito, indent=1)[:3000])
