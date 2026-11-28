@@ -1,0 +1,48 @@
+name: musichette
+on:
+  workflow_dispatch:
+    inputs:
+      durata:
+        description: "durata in secondi"
+        default: "60"
+jobs:
+  brano:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        nome: [festa, calma, sport]
+    steps:
+      - uses: actions/checkout@v4
+      - name: libera spazio su disco
+        run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL; df -h /
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: installa ACE-Step 1.5 in CPU
+        continue-on-error: true
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+          git clone --depth 1 https://github.com/ace-step/ACE-Step-1.5.git
+          pip install -q torch torchaudio --index-url https://download.pytorch.org/whl/cpu
+          pip install -q -e ./ACE-Step-1.5 || pip install -q -r ACE-Step-1.5/requirements.txt
+          pip install -q "huggingface_hub[cli]"
+          huggingface-cli download ACE-Step/Ace-Step1.5 --local-dir ACE-Step-1.5/checkpoints --exclude "acestep-5Hz-lm-1.7B/*"
+          huggingface-cli download ACE-Step/acestep-5Hz-lm-0.6B --local-dir ACE-Step-1.5/checkpoints/acestep-5Hz-lm-0.6B
+          df -h /
+      - name: riserva MusicGen
+        run: |
+          sudo apt-get install -y -qq ffmpeg || true
+          pip install -q transformers scipy || true
+      - name: genera
+        run: python musica/gen.py ${{ matrix.nome }} ${{ github.event.inputs.durata }}
+      - name: converte in mp3
+        run: |
+          cd uscita; for f in *.wav; do ffmpeg -loglevel error -y -i "$f" -af loudnorm=I=-16:TP=-1.5 -b:a 128k "${f%.wav}.mp3"; done; ls -la
+      - uses: actions/upload-artifact@v4
+        with:
+          name: musica-${{ matrix.nome }}
+          path: |
+            uscita/*.mp3
+            uscita/*.json
