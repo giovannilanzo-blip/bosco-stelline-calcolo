@@ -15,6 +15,18 @@ BRANI = {
         caption="energetic happy children's sports game music, bouncy brass stabs and synth melody, drums with claps, "
                 "fun exciting cartoon adventure, stadium energy, seamless loop, instrumental",
         bpm=128, keyscale="G Major", seed=403),
+    "logica": dict(
+        caption="light playful children's puzzle game music, gentle pizzicato strings and marimba, soft woodblock, "
+                "curious thoughtful mood, calm steady rhythm, not distracting, seamless loop, instrumental",
+        bpm=96, keyscale="D Major", seed=404),
+    "natura": dict(
+        caption="pastoral children's nature game music, wooden flute melody, acoustic guitar, soft harp, light birdsong feel, "
+                "sunny meadow and farm, happy and peaceful, seamless loop, instrumental",
+        bpm=100, keyscale="G Major", seed=405),
+    "storie": dict(
+        caption="soft dreamy bedtime story background music for young children, music box and celesta, gentle harp, "
+                "warm soft strings pad, very calm and quiet, sits under narration, seamless loop, instrumental",
+        bpm=72, keyscale="F Major", seed=406),
 }
 nome = sys.argv[1]; durata = int(sys.argv[2]) if len(sys.argv) > 2 else 60
 b = BRANI[nome]; out = os.path.abspath("uscita"); os.makedirs(out, exist_ok=True)
@@ -57,7 +69,7 @@ if modo != "--solo-musicgen":
         esito["modello"] = ace()
     except Exception:
         traceback.print_exc(); esito["errore_ace"] = traceback.format_exc()[-2500:]
-if modo != "--solo-ace" and "modello" not in esito:
+if modo == "--solo-musicgen" or (modo != "--solo-ace" and "modello" not in esito):
     try:
         esito["modello"] = musicgen()
     except Exception:

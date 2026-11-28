@@ -5,6 +5,9 @@ on:
       durata:
         description: "durata in secondi"
         default: "60"
+      brani:
+        description: "elenco JSON dei brani"
+        default: '["festa","calma","sport"]'
 jobs:
   brano:
     runs-on: ubuntu-latest
@@ -12,7 +15,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        nome: [festa, calma, sport]
+        nome: ${{ fromJSON(github.event.inputs.brani) }}
     steps:
       - uses: actions/checkout@v4
       - name: libera spazio su disco
@@ -41,7 +44,7 @@ jobs:
           if [ -x ACE-Step-1.5/.venv/bin/python ]; then
             ACE-Step-1.5/.venv/bin/python musica/gen.py ${{ matrix.nome }} ${{ github.event.inputs.durata }} --solo-ace || true
           fi
-          ls uscita/*-ace.wav 2>/dev/null || python musica/gen.py ${{ matrix.nome }} ${{ github.event.inputs.durata }} --solo-musicgen
+          python musica/gen.py ${{ matrix.nome }} ${{ github.event.inputs.durata }} --solo-musicgen || true
       - name: converte in mp3
         run: |
           cd uscita; for f in *.wav; do ffmpeg -loglevel error -y -i "$f" -af loudnorm=I=-16:TP=-1.5 -b:a 128k "${f%.wav}.mp3"; done; ls -la
