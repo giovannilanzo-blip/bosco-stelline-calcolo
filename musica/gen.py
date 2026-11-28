@@ -31,6 +31,10 @@ BRANI = {
         caption="gentle underwater aquarium music for young children, soft bubbly marimba and vibraphone, dreamy harp glissandos, "
                 "warm pads, slow floating feel, water bubbles atmosphere, calm and magical, seamless loop, instrumental",
         bpm=76, keyscale="E Major", seed=407),
+    "gioielli": dict(
+        caption="sparkly tinkling children's music for a jewelry and dress-up game, delicate glockenspiel and celesta melody, "
+                "music box, wind chimes and tiny bells, light pizzicato, sweet magical princess mood, seamless loop, instrumental",
+        bpm=98, keyscale="A Major", seed=408),
 }
 nome = sys.argv[1]; durata = int(sys.argv[2]) if len(sys.argv) > 2 else 60
 b = BRANI[nome]; out = os.path.abspath("uscita"); os.makedirs(out, exist_ok=True)
