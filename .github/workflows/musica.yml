@@ -41,7 +41,7 @@ jobs:
           ls ACE-Step-1.5/checkpoints; df -h /
       - name: riserva MusicGen
         run: |
-          sudo apt-get install -y -qq ffmpeg || true
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg || true
           pip install -q torch --index-url https://download.pytorch.org/whl/cpu || true
           pip install -q transformers scipy || true
       - name: genera
