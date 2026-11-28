@@ -8,6 +8,9 @@ on:
       brani:
         description: "elenco JSON dei brani"
         default: '["festa","calma","sport"]'
+      ace:
+        description: "usare ACE-Step (si/no)"
+        default: "si"
 jobs:
   brano:
     runs-on: ubuntu-latest
@@ -24,6 +27,7 @@ jobs:
         with:
           python-version: "3.11"
       - name: installa ACE-Step 1.5 in CPU
+        if: github.event.inputs.ace != 'no'
         continue-on-error: true
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
@@ -38,6 +42,7 @@ jobs:
       - name: riserva MusicGen
         run: |
           sudo apt-get install -y -qq ffmpeg || true
+          pip install -q torch --index-url https://download.pytorch.org/whl/cpu || true
           pip install -q transformers scipy || true
       - name: genera
         run: |
